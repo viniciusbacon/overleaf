@@ -35,6 +35,8 @@ jobs:
 
       - name: Imagem Community
         run: |
+          # Diagnóstico: imprime o pack.log do yarn se a compilação falhar
+          sed -i 's#node genScript compile | bash#node genScript compile | bash || { cat /tmp/xfs-*/pack.log 2>\&1 | tail -60; exit 1; }#' server-ce/Dockerfile
           IMG=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/overleaf-ce
           docker build --progress=plain \
             --build-arg OVERLEAF_BASE_TAG=overleaf-base:local \

@@ -17,10 +17,9 @@ fi
 if ! command -v caddy >/dev/null; then
   apt-get update
   apt-get install -y debian-keyring debian-archive-keyring apt-transport-https curl gpg
-  curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --dearmor -o /usr/share/keyrings/caddy.gpg
+  curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
   curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt \
     > /etc/apt/sources.list.d/caddy-stable.list
-  sed -i 's#^deb #deb [signed-by=/usr/share/keyrings/caddy.gpg] #' /etc/apt/sources.list.d/caddy-stable.list
   apt-get update && apt-get install -y caddy
 fi
 
@@ -29,9 +28,12 @@ fi
 cd "$DIR"
 [ -f config/overleaf.rc ] || bin/init
 
-sed -i "s|^# *OVERLEAF_IMAGE_NAME=.*|OVERLEAF_IMAGE_NAME=ghcr.io/${DONO}/overleaf-ce|" config/overleaf.rc
+# x86_64 usa a imagem oficial (sharelatex/sharelatex); ARM usa a imagem do fork.
+if [ "$(uname -m)" = "aarch64" ]; then
+  sed -i "s|^# *OVERLEAF_IMAGE_NAME=.*|OVERLEAF_IMAGE_NAME=ghcr.io/${DONO}/overleaf-ce|" config/overleaf.rc
+  echo "arm64" > config/version
+fi
 sed -i "s|^OVERLEAF_LISTEN_IP=.*|OVERLEAF_LISTEN_IP=127.0.0.1|; s|^OVERLEAF_PORT=.*|OVERLEAF_PORT=8080|" config/overleaf.rc
-echo "arm64" > config/version
 
 # --- Variáveis do Overleaf (SMTP vai em /opt/overleaf-toolkit/config/variables.env) ---
 sed -i "s|^OVERLEAF_APP_NAME=.*|OVERLEAF_APP_NAME=\"Overleaf do Vini\"|" config/variables.env
